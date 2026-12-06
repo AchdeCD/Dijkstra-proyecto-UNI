@@ -5,7 +5,7 @@
 #include <algorithm>
 #include <map>
 
-#define MAX_DISTANCE 10
+#define MAX_DISTANCE_OF_NODES 100
 
 class Node{
     public:
@@ -54,7 +54,7 @@ Graph CreateGraph(int numNodes){//algoritmo para crear un grafo aleatorio, es ma
                 }
 
             }
-            int distance = rand() % MAX_DISTANCE + 1;
+            int distance = rand() % MAX_DISTANCE_OF_NODES + 1;
             ((graph[i])->neighbors).push_back(std::make_pair(graph[aea], distance));
             ((graph[aea])->neighbors).push_back(std::make_pair(graph[i], distance));   
         
@@ -80,7 +80,7 @@ Graph CreateGraph(int numNodes){//algoritmo para crear un grafo aleatorio, es ma
 
             }
 
-            int distance = rand() % MAX_DISTANCE + 1;
+            int distance = rand() % MAX_DISTANCE_OF_NODES + 1;
             ((graph[i])->neighbors).push_back(std::make_pair(graph[aea], distance));
             ((graph[aea])->neighbors).push_back(std::make_pair(graph[i], distance));   
         }
@@ -156,18 +156,30 @@ int main(){
             std::cout<<std::endl << "      -> " << neighbor.first->Name << " (distancia: " << neighbor.second << ")";
         }
     }
-    std::cout<<std::endl<<"Desde que nodo quieres calcular la distancia acumulada? (A, B, C, ...): ";
-    char startNodeName;
-    std::cin >> startNodeName;
-    if(startNodeName < 'A' || startNodeName >= 'A' + numNodes){
-        std::cout << "Nodo inválido." << std::endl;
-        return 1;
-    }
-    Node* startNode = graph[startNodeName - 'A'];
-    CleanGraphCosts(graph);
-    DijkstraAlgorithm(startNode);
-    for(int i = 0; i < graph.size(); i++){
-        std::cout << "Distancia acumulada desde " << startNode->Name << " hasta " << graph[i]->Name << ": " << graph[i]->accumulatedCost << std::endl;
+
+    bool continueCalculating = true;
+    while(continueCalculating){
+        std::cout<<std::endl<<"Desde que nodo quieres calcular la distancia acumulada? (A, B, C, ...): ";
+        char startNodeName;
+        std::cin >> startNodeName;
+        if(startNodeName < 'A' || startNodeName >= 'A' + numNodes){
+            std::cout << "Nodo inválido." << std::endl;
+            return 1;
+        }
+        Node* startNode = graph[startNodeName - 'A'];
+        CleanGraphCosts(graph);
+        DijkstraAlgorithm(startNode);
+        for(int i = 0; i < graph.size(); i++){
+            std::cout << "Distancia acumulada desde " << startNode->Name << " hasta " << graph[i]->Name << ": " << graph[i]->accumulatedCost << std::endl;
+        }
+        std::cout << "¿Quieres calcular otra distancia acumulada? (s/n): ";
+        char response;
+        std::cin >> response;
+        if(response == 'n' || response == 'N'){
+            continueCalculating = false;
+        }else{
+            continueCalculating = true;
+        }
     }
 
     return 0;
