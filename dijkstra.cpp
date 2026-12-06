@@ -181,6 +181,11 @@ int main(){
             continueCalculating = true;
         }
     }
+    
+    for(int i = 0; i < graph.size(); i++){
+        delete graph[i];
+    }
+
 
     return 0;
 }
