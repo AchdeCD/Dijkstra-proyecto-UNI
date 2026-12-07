@@ -12,6 +12,7 @@ class Node{
     int accumulatedCost=-1;
     char Name;
 
+    Node* aeaea=nullptr;
     std::list<std::pair<Node*, int>> neighbors; // vecino y la distancia a ese vecino
 };
 
@@ -38,16 +39,16 @@ Graph CreateGraph(int numNodes){//algoritmo para crear un grafo aleatorio, es ma
         for(int j = 0; j < numNeighbors; j++){
 
             bool succesfulneighbour = false;
-            int aea = 0;
+            int vecinoElegido = 0;
             while(!succesfulneighbour){
                 succesfulneighbour = true;
-                aea = rand() % numNodes;
-                if(aea == i){
+                vecinoElegido = rand() % numNodes;
+                if(vecinoElegido == i){
                     succesfulneighbour = false;
                     continue;
                 }
                 for (const auto& edge : graph[i]->neighbors) {
-                    if (edge.first == graph[aea]) {
+                    if (edge.first == graph[vecinoElegido]) {
                         succesfulneighbour = false;
                         break;
                     }
@@ -55,8 +56,8 @@ Graph CreateGraph(int numNodes){//algoritmo para crear un grafo aleatorio, es ma
 
             }
             int distance = rand() % MAX_DISTANCE_OF_NODES + 1;
-            ((graph[i])->neighbors).push_back(std::make_pair(graph[aea], distance));
-            ((graph[aea])->neighbors).push_back(std::make_pair(graph[i], distance));   
+            ((graph[i])->neighbors).push_back(std::make_pair(graph[vecinoElegido], distance));
+            ((graph[vecinoElegido])->neighbors).push_back(std::make_pair(graph[i], distance));   
         
         }
     }
@@ -120,6 +121,7 @@ void DijkstraAlgorithm(Node* StartingNode){
                 int oldCost = neighborNode->accumulatedCost;
                 int newCost = currentNode->accumulatedCost + distance;
                 if(neighborNode->accumulatedCost == -1 || newCost < neighborNode->accumulatedCost){
+                    neighborNode->aeaea = currentNode;
                     neighborNode->accumulatedCost = newCost;
                 }
                 auto [first, last] = unvisitedNodes.equal_range(oldCost);
@@ -165,21 +167,37 @@ int main(){
         if(startNodeName < 'A' || startNodeName >= 'A' + numNodes){
             std::cout << "Nodo inválido." << std::endl;
             return 1;
+
         }
+
         Node* startNode = graph[startNodeName - 'A'];
         CleanGraphCosts(graph);
         DijkstraAlgorithm(startNode);
+        
         for(int i = 0; i < graph.size(); i++){
-            std::cout << "Distancia acumulada desde " << startNode->Name << " hasta " << graph[i]->Name << ": " << graph[i]->accumulatedCost << std::endl;
+            std::cout << "Distancia desde " << startNode->Name << " hasta " << graph[i]->Name << ": " << graph[i]->accumulatedCost << "Camino: ";
+            Node* currentNode = graph[i];
+            while(currentNode != nullptr){
+                std::cout << currentNode->Name;
+                if(currentNode->aeaea != nullptr){
+                    std::cout << " <- ";
+                }
+                currentNode = currentNode->aeaea;
+            }
+            std::cout << std::endl;
         }
+        
+        
         std::cout << "¿Quieres calcular otra distancia acumulada? (s/n): ";
         char response;
         std::cin >> response;
+        
         if(response == 'n' || response == 'N'){
             continueCalculating = false;
         }else{
             continueCalculating = true;
         }
+
     }
     
     for(int i = 0; i < graph.size(); i++){
