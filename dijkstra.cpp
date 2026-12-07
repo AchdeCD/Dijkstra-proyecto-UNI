@@ -12,7 +12,7 @@ class Node{
     int accumulatedCost=-1;
     char Name;
 
-    Node* aeaea=nullptr;
+    Node* Predecesor=nullptr;
     std::list<std::pair<Node*, int>> neighbors; // vecino y la distancia a ese vecino
 };
 
@@ -91,11 +91,20 @@ Graph CreateGraph(int numNodes){//algoritmo para crear un grafo aleatorio, es ma
 
     return graph;
 }
+
 void CleanGraphCosts(Graph& graph) {
     for (Node* node : graph) {
         node->accumulatedCost = -1;
     }
 }
+
+void FreeGraph(Graph& graph) {
+    for (Node* node : graph) {
+        delete node;
+    }
+    graph.clear();
+}
+
 
 void DijkstraAlgorithm(Node* StartingNode){
 
@@ -121,7 +130,7 @@ void DijkstraAlgorithm(Node* StartingNode){
                 int oldCost = neighborNode->accumulatedCost;
                 int newCost = currentNode->accumulatedCost + distance;
                 if(neighborNode->accumulatedCost == -1 || newCost < neighborNode->accumulatedCost){
-                    neighborNode->aeaea = currentNode;
+                    neighborNode->Predecesor = currentNode;
                     neighborNode->accumulatedCost = newCost;
                 }
                 auto [first, last] = unvisitedNodes.equal_range(oldCost);
@@ -179,10 +188,10 @@ int main(){
             Node* currentNode = graph[i];
             while(currentNode != nullptr){
                 std::cout << currentNode->Name;
-                if(currentNode->aeaea != nullptr){
+                if(currentNode->Predecesor != nullptr){
                     std::cout << " <- ";
                 }
-                currentNode = currentNode->aeaea;
+                currentNode = currentNode->Predecesor;
             }
             std::cout << std::endl;
         }
@@ -199,11 +208,7 @@ int main(){
         }
 
     }
-    
-    for(int i = 0; i < graph.size(); i++){
-        delete graph[i];
-    }
-
+    FreeGraph(graph);
 
     return 0;
 }
